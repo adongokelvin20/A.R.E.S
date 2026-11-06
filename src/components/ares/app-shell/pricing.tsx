@@ -63,7 +63,7 @@ export function AresPricing({ data, onChanged }: { data: any; onChanged: () => v
     }
   }
 
-  const annualPrice = "GHC 1,300";
+  const annualPrice = "GHC 1,100";
 
   return (
     <div className="space-y-5">
@@ -139,7 +139,7 @@ export function AresPricing({ data, onChanged }: { data: any; onChanged: () => v
         {[
           {
             name: "Annual",
-            price: "GHC 1,300",
+            price: "GHC 1,100",
             period: "per year",
             description: "Best value — save 2 months vs monthly.",
             features: ["AI assistant handles all customer chats", "Unlimited orders + customers", "WhatsApp + store link integration", "Weekly performance archives", "Global brain — gets smarter over time", "Priority support"],
@@ -149,7 +149,7 @@ export function AresPricing({ data, onChanged }: { data: any; onChanged: () => v
           },
           {
             name: "Monthly",
-            price: "GHC 115",
+            price: "GHC 120",
             period: "per month",
             description: "Flexible month-to-month. Cancel anytime.",
             features: ["Everything in annual", "Month-to-month flexibility", "Cancel anytime", "Weekly archives"],
@@ -181,7 +181,7 @@ export function AresPricing({ data, onChanged }: { data: any; onChanged: () => v
               </div>
               <div className="mt-4">
                 <span className="font-mono text-2xl font-bold text-ares-navy">
-                  {plan.plan === "ANNUAL" ? "GHC 1,300" : plan.price}
+                  {plan.plan === "ANNUAL" ? "GHC 1,100" : plan.price}
                 </span>
                 <span className="ml-1.5 text-xs text-muted-foreground">{plan.period}</span>
               </div>
@@ -245,7 +245,7 @@ export function AresPricing({ data, onChanged }: { data: any; onChanged: () => v
             ? "Reactivate subscription"
             : promoApplied
             ? "Activate plan"
-            : `Pay ${selectedPlan === "ANNUAL" ? "GHC 1,300" : "GHC 115"} & activate`}
+            : `Pay ${selectedPlan === "ANNUAL" ? "GHC 1,100" : "GHC 120"} & activate`}
         </button>
       )}
 

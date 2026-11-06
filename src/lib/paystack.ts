@@ -17,8 +17,8 @@
 
 export const PRICING = {
   TRIAL_DAYS: 14,
-  ANNUAL: { amount: 130000, label: "GHC 1,300/year", plan: "ANNUAL" }, // amount in kobo (100 = GHC 1)
-  MONTHLY: { amount: 11500, label: "GHC 115/month", plan: "MONTHLY" },
+  ANNUAL: { amount: 110000, label: "GHC 1,100/year", plan: "ANNUAL" }, // amount in kobo (100 = GHC 1)
+  MONTHLY: { amount: 12000, label: "GHC 120/month", plan: "MONTHLY" },
   // Hidden promo — not shown anywhere in the UI, but still works if someone enters it
   PROMO: {
     code: "kelvin5544",

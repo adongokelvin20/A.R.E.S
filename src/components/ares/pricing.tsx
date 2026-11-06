@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Crown, Calendar, Sparkles } from "lucide-react";
+import { Check, Crown, Calendar, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 
 const PLANS = [
@@ -22,15 +22,15 @@ const PLANS = [
   },
   {
     name: "Annual",
-    price: "GHC 1,300",
+    price: "GHC 1,100",
     period: "per year",
-    description: "Best value — save 2 months vs monthly.",
+    description: "Best value — save GHC 340 vs monthly.",
     features: [
       "Everything in trial, forever",
       "Weekly performance archives",
       "Global brain — gets smarter over time",
       "Priority support",
-      "Save GHC 860 vs monthly",
+      "Save GHC 340 vs monthly",
     ],
     cta: "Get annual",
     href: "/auth",
@@ -39,7 +39,7 @@ const PLANS = [
   },
   {
     name: "Monthly",
-    price: "GHC 115",
+    price: "GHC 120",
     period: "per month",
     description: "Flexible month-to-month. Cancel anytime.",
     features: [
@@ -53,6 +53,30 @@ const PLANS = [
     highlight: false,
     icon: Calendar,
   },
+];
+
+// Feature comparison table — what you get with each plan
+const COMPARISON = [
+  { feature: "AI Agent (24/7 chat)", trial: true, annual: true, monthly: true },
+  { feature: "Unlimited customer conversations", trial: true, annual: true, monthly: true },
+  { feature: "Voice notes (speech-to-text)", trial: true, annual: true, monthly: true },
+  { feature: "Product management (3 images each)", trial: true, annual: true, monthly: true },
+  { feature: "AI image analysis (auto descriptions)", trial: true, annual: true, monthly: true },
+  { feature: "Order logging with negotiated prices", trial: true, annual: true, monthly: true },
+  { feature: "VLM payment verification (7 checks)", trial: true, annual: true, monthly: true },
+  { feature: "Payment screenshots log", trial: true, annual: true, monthly: true },
+  { feature: "Conversations history", trial: true, annual: true, monthly: true },
+  { feature: "CEO dashboard access", trial: true, annual: true, monthly: true },
+  { feature: "Weekly archives + dashboard reset", trial: false, annual: true, monthly: true },
+  { feature: "Global Brain (shared learning)", trial: false, annual: true, monthly: true },
+  { feature: "Priority AI response speed", trial: false, annual: true, monthly: false },
+  { feature: "Embeddable chat widget", trial: true, annual: true, monthly: true },
+  { feature: "Multi-sector support", trial: true, annual: true, monthly: true },
+  { feature: "Onboarding guide", trial: true, annual: true, monthly: true },
+  { feature: "Google Search Console integration", trial: true, annual: true, monthly: true },
+  { feature: "Custom store link (yourname.chattbiz.com)", trial: true, annual: true, monthly: true },
+  { feature: "Priority support", trial: false, annual: true, monthly: false },
+  { feature: "Cancel anytime", trial: false, annual: true, monthly: true },
 ];
 
 export function AresPricing() {
@@ -71,6 +95,7 @@ export function AresPricing() {
           </p>
         </div>
 
+        {/* Pricing cards */}
         <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
           {PLANS.map((plan) => (
             <div
@@ -120,6 +145,54 @@ export function AresPricing() {
               </Link>
             </div>
           ))}
+        </div>
+
+        {/* Feature comparison table */}
+        <div className="mt-16 overflow-hidden rounded-2xl border border-ares-line bg-white">
+          <div className="border-b border-ares-line bg-ares-mist px-6 py-4">
+            <h3 className="text-sm font-bold text-ares-navy">What you get with each plan</h3>
+            <p className="mt-1 text-xs text-muted-foreground">Full feature breakdown — no hidden costs, no surprises</p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-ares-line">
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-ares-navy">Feature</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-ares-navy">Free Trial</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-ares-sea-deep bg-ares-foam/50">Annual</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-ares-navy">Monthly</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARISON.map((row, i) => (
+                  <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-ares-mist/30"}>
+                    <td className="px-6 py-2.5 text-xs text-ares-navy">{row.feature}</td>
+                    <td className="px-4 py-2.5 text-center">
+                      {row.trial ? (
+                        <Check className="mx-auto h-4 w-4 text-emerald-600" />
+                      ) : (
+                        <X className="mx-auto h-4 w-4 text-slate-300" />
+                      )}
+                    </td>
+                    <td className="px-4 py-2.5 text-center bg-ares-foam/20">
+                      {row.annual ? (
+                        <Check className="mx-auto h-4 w-4 text-emerald-600" />
+                      ) : (
+                        <X className="mx-auto h-4 w-4 text-slate-300" />
+                      )}
+                    </td>
+                    <td className="px-4 py-2.5 text-center">
+                      {row.monthly ? (
+                        <Check className="mx-auto h-4 w-4 text-emerald-600" />
+                      ) : (
+                        <X className="mx-auto h-4 w-4 text-slate-300" />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
