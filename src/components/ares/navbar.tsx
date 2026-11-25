@@ -34,7 +34,7 @@ export function AresNavbar() {
           <div className="flex flex-col leading-none">
             {/* When NOT scrolled (over dark hero), text is white. When scrolled (glass bg), text is navy */}
             <span className={cn("text-sm font-bold tracking-[0.14em] transition-colors", scrolled ? "text-ares-navy" : "text-white")}>ChattBiz</span>
-            <span className={cn("text-[9px] tracking-wide transition-colors", scrolled ? "text-muted-foreground" : "text-white/60")}>by Kevtech Corporation</span>
+            <span className={cn("text-[9px] tracking-wide transition-colors", scrolled ? "text-muted-foreground" : "text-white/60")}>A.R.E.S Industries</span>
           </div>
         </Link>
 

@@ -41,6 +41,7 @@ export async function ensureDatabase() {
     // Product table — add multi-image columns
     `ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "image2Data" TEXT`,
     `ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "image3Data" TEXT`,
+    `ALTER TABLE "Business" ADD COLUMN IF NOT EXISTS "customDomain" TEXT`,
     // WeeklyArchive table — may not exist if tablesEnsured was cached before
     // the table was added. CREATE TABLE IF NOT EXISTS is idempotent.
     `CREATE TABLE IF NOT EXISTS "WeeklyArchive" ("id" TEXT NOT NULL, "businessId" TEXT NOT NULL, "weekStart" TIMESTAMP(3) NOT NULL, "weekEnd" TIMESTAMP(3) NOT NULL, "revenue" DOUBLE PRECISION NOT NULL DEFAULT 0, "orderCount" INTEGER NOT NULL DEFAULT 0, "customerCount" INTEGER NOT NULL DEFAULT 0, "newCustomers" INTEGER NOT NULL DEFAULT 0, "topProducts" TEXT NOT NULL DEFAULT '[]', "channelBreakdown" TEXT NOT NULL DEFAULT '{}', "statusBreakdown" TEXT NOT NULL DEFAULT '{}', "summary" TEXT NOT NULL DEFAULT '', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "WeeklyArchive_pkey" PRIMARY KEY ("id"))`,

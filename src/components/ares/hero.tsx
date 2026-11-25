@@ -25,10 +25,10 @@ export function AresHero() {
         <div className="max-w-2xl">
           {/* Company badge */}
           <div className="ares-fade-up mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-white/60 backdrop-blur-sm" style={{ animationDelay: "0ms" }}>
-            <span className="font-semibold text-white/80">Kevtech</span>
-            <span>Corporation</span>
+            <span className="font-semibold text-white/80">A.R.E.S</span>
+            <span>Industries</span>
             <span className="text-white/30">·</span>
-            <span>Built by Kelvin Ayinbisa & Jesse</span>
+            <span>Engineering the future today</span>
           </div>
 
           {/* Brand */}
@@ -36,7 +36,7 @@ export function AresHero() {
             <AresLogo className="h-12 w-12" />
             <div>
               <div className="text-lg font-bold tracking-[0.14em] text-white">ChattBiz</div>
-              <div className="text-[10px] tracking-wide text-white/40">AUTOMATED ROUTING & EXECUTION SYSTEM</div>
+              <div className="text-[10px] tracking-wide text-white/40">A product of A.R.E.S Industries</div>
             </div>
           </div>
 
@@ -46,7 +46,7 @@ export function AresHero() {
           </h1>
 
           <p className="ares-fade-up mt-6 max-w-lg text-balance text-base leading-relaxed text-white/70 sm:text-lg" style={{ animationDelay: "240ms" }}>
-            From Kevtech Corporation — ChattBiz learns your business, talks to your customers on your store link, takes orders, manages inventory, and handles the daily grind so you can focus on what matters.
+            ChattBiz — a product of A.R.E.S Industries (Advanced Research and Engineering Systems). It learns your business, talks to your customers on your store link, takes orders, manages inventory, and handles the daily grind so you can focus on what matters.
           </p>
 
           {/* CTAs */}

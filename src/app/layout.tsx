@@ -16,25 +16,24 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.chattbiz.com"),
-  title: "ChattBiz — The Digital Employee for Your Business | Kevtech Corporation",
+  title: "ChattBiz — The Digital Employee for Your Business | A.R.E.S Industries",
   description:
-    "ChattBiz by Kevtech Corporation is a digital employee for your business. It talks to customers on your store link, takes orders, manages inventory, and runs operations — so you can focus on what matters. Built by Kelvin Ayinbisa & Jesse in partnership.",
+    "ChattBiz is a digital employee for your business. It talks to customers on your store link, takes orders, manages inventory, and runs operations. Engineering the future today.",
   keywords: [
     "ChattBiz",
-    "Kevtech",
-    "Kevtech Corporation",
-    "Kelvin Ayinbisa",
-    "Jesse",
+    "A.R.E.S Industries",
+    "Advanced Research and Engineering Systems",
     "Business Operating System",
     "Digital Employee",
     "Business Automation",
     "Ghana Business",
+    "Engineering the future today",
   ],
-  authors: [{ name: "Kelvin Ayinbisa & Jesse" }],
+  authors: [{ name: "A.R.E.S Industries" }],
   openGraph: {
-    title: "ChattBiz — The Digital Employee for Your Business | Kevtech Corporation",
+    title: "ChattBiz — The Digital Employee for Your Business | A.R.E.S Industries",
     description:
-      "The digital employee that talks to customers, takes orders, and runs your business. Built by Kelvin Ayinbisa & Jesse in partnership.",
+      "The digital employee that talks to customers, takes orders, and runs your business. Engineering the future today.",
     siteName: "ChattBiz",
     type: "website",
     url: "https://www.chattbiz.com",
@@ -51,7 +50,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "ChattBiz — The Digital Employee for Your Business",
     description:
-      "The digital employee that talks to customers, takes orders, and runs your business. Built by Kelvin Ayinbisa & Jesse.",
+      "The digital employee that talks to customers, takes orders, and runs your business. Engineering the future today.",
     images: ["/logo.png"],
   },
   verification: {
@@ -68,15 +67,21 @@ export default function RootLayout({
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "ChattBiz",
-    alternateName: "Kevtech Corporation",
+    name: "A.R.E.S Industries",
+    alternateName: "Advanced Research and Engineering Systems",
+    slogan: "Engineering the future today",
     url: "https://www.chattbiz.com",
     logo: "https://www.chattbiz.com/logo.png",
-    description: "ChattBiz is a digital employee for your business. It talks to customers on your store link, takes orders, manages inventory, and runs operations.",
+    description: "A.R.E.S Industries (Advanced Research and Engineering Systems) builds ChattBiz — a digital employee for businesses.",
     founders: [
       { "@type": "Person", name: "Kelvin Ayinbisa" },
       { "@type": "Person", name: "Jesse" },
     ],
+    brand: {
+      "@type": "Brand",
+      name: "ChattBiz",
+      description: "A digital employee that talks to customers, takes orders, and runs your business.",
+    },
   };
 
   const websiteSchema = {

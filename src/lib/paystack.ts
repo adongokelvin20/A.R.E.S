@@ -265,3 +265,73 @@ export function hasAccess(sub: any): boolean {
   if (sub.status === "TRIAL" && sub.trialEndsAt && new Date(sub.trialEndsAt) > new Date()) return true;
   return false;
 }
+
+/**
+ * Feature gating — returns which features a business has access to
+ * based on their subscription plan.
+ *
+ * TRIAL: All core features (14 days)
+ * ANNUAL: Everything + priority support + weekly archives + global brain
+ * MONTHLY: Everything except priority support
+ */
+export interface FeatureAccess {
+  aiAgent: boolean;
+  unlimitedChats: boolean;
+  voiceNotes: boolean;
+  productImages: boolean;
+  vlmAnalysis: boolean;
+  orderLogging: boolean;
+  vlmPaymentVerification: boolean;
+  paymentScreenshots: boolean;
+  conversations: boolean;
+  ceoDashboard: boolean;
+  weeklyArchives: boolean;
+  globalBrain: boolean;
+  prioritySupport: boolean;
+  embeddableWidget: boolean;
+  multiSector: boolean;
+  onboardingGuide: boolean;
+  googleSearchConsole: boolean;
+  customStoreLink: boolean;
+  cancelAnytime: boolean;
+}
+
+export function getFeatures(sub: any): FeatureAccess {
+  const has = hasAccess(sub);
+  const plan = sub?.plan || "TRIAL";
+  const isAnnual = plan === "ANNUAL" && has;
+  const isMonthly = plan === "MONTHLY" && has;
+  const isTrial = sub?.status === "TRIAL" && has;
+  const isPaid = isAnnual || isMonthly;
+
+  return {
+    aiAgent: has,
+    unlimitedChats: has,
+    voiceNotes: has,
+    productImages: has,
+    vlmAnalysis: has,
+    orderLogging: has,
+    vlmPaymentVerification: has,
+    paymentScreenshots: has,
+    conversations: has,
+    ceoDashboard: has,
+    weeklyArchives: isPaid, // Only paid plans get archives
+    globalBrain: isPaid, // Only paid plans get global brain
+    prioritySupport: isAnnual, // Only annual gets priority support
+    embeddableWidget: has,
+    multiSector: has,
+    onboardingGuide: has,
+    googleSearchConsole: has,
+    customStoreLink: has,
+    cancelAnytime: isPaid,
+  };
+}
+
+/**
+ * Check if a specific feature is accessible.
+ * Usage: checkFeature(sub, 'weeklyArchives')
+ */
+export function checkFeature(sub: any, feature: keyof FeatureAccess): boolean {
+  const features = getFeatures(sub);
+  return features[feature] ?? false;
+}

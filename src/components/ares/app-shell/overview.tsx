@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { TrendingUp, TrendingDown, ShoppingBag, Users, Package, ArrowRight, Sparkles, AlertTriangle, BarChart3, PieChart, Activity, Brain, Loader2, Clock, MapPin, Store, Copy, Check, ExternalLink } from "lucide-react";
+import { TrendingUp, TrendingDown, ShoppingBag, Users, Package, ArrowRight, Sparkles, AlertTriangle, BarChart3, PieChart, Activity, Brain, Loader2, Clock, MapPin, Store, Copy, Check, ExternalLink, Eye } from "lucide-react";
 import { useId } from "react";
 import { toast } from "@/hooks/use-toast";
 
@@ -93,6 +93,7 @@ export function AresOverview({
 
       {/* Store link card — the owner's public store URL where customers can chat */}
       <StoreLinkCard slug={data.business.slug} businessName={data.business.name} />
+      <VisitorStatsCard slug={data.business.slug} />
 
       {/* KPIs */}
       {widgets.includes("kpis") && (
@@ -528,23 +529,21 @@ function OrderStatusPie({ data }: { data: any }) {
 /* ============ Store link card ============ */
 function StoreLinkCard({ slug, businessName }: { slug: string; businessName: string }) {
   const [copied, setCopied] = useState(false);
-  // Compute the store URL on the client only (window is unavailable during SSR).
-  // This is the standard "client-only value" pattern.
   const [mounted, setMounted] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setMounted(true); }, []);
-  const storeUrl = mounted && slug && typeof window !== "undefined" ? `${window.location.origin}/store/${slug}` : "";
+  const storeUrl = mounted && slug ? `https://chattbiz.com/${slug}` : "";
 
-  async function copyLink() {
-    if (!storeUrl) return;
+  async function copyLink(url: string) {
+    if (!url) return;
     try {
-      await navigator.clipboard.writeText(storeUrl);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       toast({ title: "Store link copied", description: "Share it with your customers." });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       const el = document.createElement("textarea");
-      el.value = storeUrl;
+      el.value = url;
       document.body.appendChild(el);
       el.select();
       document.execCommand("copy");
@@ -566,7 +565,7 @@ function StoreLinkCard({ slug, businessName }: { slug: string; businessName: str
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold text-ares-navy">Your online store</div>
           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-            Customers visit this link to browse your products and chat with {businessName}&apos;s assistant — no WhatsApp needed. Share it anywhere.
+            Share this link with your customers. They can browse your products and chat with your assistant — no app needed.
           </p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
             <code className="min-w-0 flex-1 truncate rounded-lg border border-ares-line bg-ares-mist/50 px-3 py-2 text-[11px] text-ares-navy">
@@ -574,8 +573,8 @@ function StoreLinkCard({ slug, businessName }: { slug: string; businessName: str
             </code>
             <div className="flex shrink-0 gap-2">
               <button
-                onClick={copyLink}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-ares-navy px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-ares-sea-deep sm:flex-none"
+                onClick={() => copyLink(storeUrl)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-ares-navy px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-ares-sea-deep sm:flex-none"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? "Copied" : "Copy"}
@@ -584,13 +583,56 @@ function StoreLinkCard({ slug, businessName }: { slug: string; businessName: str
                 href={storeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-ares-line bg-white px-3 py-2 text-xs font-semibold text-ares-navy hover:bg-ares-mist sm:flex-none"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-ares-line bg-white px-3 py-2 text-xs font-semibold text-ares-navy hover:bg-ares-mist sm:flex-none"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 Open
               </a>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============ Visitor stats card ============ */
+function VisitorStatsCard({ slug }: { slug: string }) {
+  const [stats, setStats] = useState<{ total: number; today: number; week: number } | null>(null);
+  const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => {
+    setMounted(true);
+    if (slug) {
+      fetch(`/api/store/visit?slug=${slug}`)
+        .then((r) => r.json())
+        .then((d) => setStats({ total: d.total || 0, today: d.today || 0, week: d.week || 0 }))
+        .catch(() => setStats({ total: 0, today: 0, week: 0 }));
+    }
+  }, [slug]);
+
+  if (!mounted || !stats) return null;
+
+  return (
+    <div className="rounded-2xl border border-ares-line bg-white p-5">
+      <div className="flex items-center gap-2">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <Eye className="h-4 w-4" />
+        </div>
+        <div className="text-sm font-semibold text-ares-navy">Store visits</div>
+      </div>
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        <div className="rounded-lg bg-ares-mist p-3 text-center">
+          <div className="font-mono text-xl font-bold text-ares-navy">{stats.today}</div>
+          <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Today</div>
+        </div>
+        <div className="rounded-lg bg-ares-mist p-3 text-center">
+          <div className="font-mono text-xl font-bold text-ares-navy">{stats.week}</div>
+          <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">This week</div>
+        </div>
+        <div className="rounded-lg bg-ares-mist p-3 text-center">
+          <div className="font-mono text-xl font-bold text-ares-sea-deep">{stats.total}</div>
+          <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Total</div>
         </div>
       </div>
     </div>

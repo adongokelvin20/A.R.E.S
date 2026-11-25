@@ -355,6 +355,13 @@ export function AresAppShell({
               {view === "settings" && <AresSettings data={data} onChanged={load} />}
             </>
           )}
+
+          {/* Support email footer */}
+          <div className="mt-auto border-t border-ares-line bg-ares-mist px-4 py-3 text-center">
+            <p className="text-[10px] text-muted-foreground">
+              Need help? <a href="mailto:support@chattbiz.com" className="font-medium text-ares-sea-deep underline hover:text-ares-sea">support@chattbiz.com</a>
+            </p>
+          </div>
         </main>
       </div>
 

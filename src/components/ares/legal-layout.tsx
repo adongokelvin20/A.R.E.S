@@ -28,7 +28,7 @@ export function LegalLayout({ children, title }: { children: React.ReactNode; ti
       <footer className="border-t border-ares-line bg-ares-mist">
         <div className="mx-auto max-w-3xl px-4 py-6 text-center text-xs text-muted-foreground sm:px-6">
           <p>ChattBiz -- Automated Routing and Execution System</p>
-          <p className="mt-1">© Kevtech Corporation</p>
+          <p className="mt-1">© A.R.E.S Industries</p>
         </div>
       </footer>
     </div>

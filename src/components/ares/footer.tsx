@@ -13,11 +13,11 @@ export function AresFooter() {
               <AresLogo className="h-9 w-9" />
               <div>
                 <div className="text-sm font-bold tracking-[0.14em] text-ares-navy">ChattBiz</div>
-                <div className="text-[9px] tracking-wide text-muted-foreground">A Kevtech Corporation product</div>
+                <div className="text-[9px] tracking-wide text-muted-foreground">A product of A.R.E.S Industries</div>
               </div>
             </div>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-              The digital employee for your business. Built by Kelvin Ayinbisa & Jesse and built by Kevtech Corporation to give every business — not just the big ones — access to enterprise-grade operations technology.
+              A.R.E.S Industries — Advanced Research and Engineering Systems. Engineering the future today. ChattBiz is our flagship product: a digital employee for your business, built by .
             </p>
           </div>
 
@@ -42,8 +42,9 @@ export function AresFooter() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-ares-line pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
-          <div>© {new Date().getFullYear()} Kevtech Corporation. All rights reserved.</div>
+          <div>© {new Date().getFullYear()} A.R.E.S Industries. All rights reserved.</div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <a href="mailto:support@chattbiz.com" className="hover:text-ares-sea-deep">support@chattbiz.com</a>
             <Link href="/legal/terms" className="hover:text-ares-sea-deep">Terms</Link>
             <Link href="/legal/privacy" className="hover:text-ares-sea-deep">Privacy</Link>
             <Link href="/legal/refund" className="hover:text-ares-sea-deep">Refunds</Link>

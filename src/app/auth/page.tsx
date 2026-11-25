@@ -32,7 +32,7 @@ export default async function AuthPage({
           <a href="/auth" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
             Try different account
           </a>
-          <p className="mt-8 text-xs text-slate-300">ChattBiz by Kevtech Corporation</p>
+          <p className="mt-8 text-xs text-slate-300">ChattBiz by A.R.E.S Industries</p>
         </div>
       </main>
     );

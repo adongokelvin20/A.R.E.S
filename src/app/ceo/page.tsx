@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AresLogo } from "@/components/ares/logo";
+import { Mail, RefreshCw, Loader2 } from "lucide-react";
 
 export default function CEOLoginPage() {
   const [username, setUsername] = useState("");
@@ -9,6 +10,10 @@ export default function CEOLoginPage() {
   const [error, setError] = useState("");
   const [stats, setStats] = useState<any>(null);
   const [creds, setCreds] = useState({ username: "", password: "" });
+  const [messages, setMessages] = useState<any[]>([]);
+  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [showMessages, setShowMessages] = useState(false);
+  const [mockMode, setMockMode] = useState(false);
 
   async function login(e: React.FormEvent) {
     e.preventDefault(); setLoading(true); setError("");
@@ -31,6 +36,15 @@ export default function CEOLoginPage() {
         if (refreshData.authenticated) setStats(refreshData);
       } else alert(data.error || "Failed");
     } catch { alert("Network error"); }
+  }
+
+  async function loadMessages() {
+    setLoadingMessages(true);
+    try {
+      const res = await fetch(`/api/ceo/messages?username=${encodeURIComponent(creds.username)}&password=${encodeURIComponent(creds.password)}`);
+      const data = await res.json();
+      setMessages(data.messages || []);
+    } catch { setMessages([]); } finally { setLoadingMessages(false); }
   }
 
   // ===== LOGIN SCREEN =====
@@ -59,7 +73,32 @@ export default function CEOLoginPage() {
               </button>
             </form>
           </div>
-          <p className="mt-6 text-center text-xs text-slate-300">ChattBiz by Kevtech Corporation · Built by Kelvin Ayinbisa & Jesse</p>
+          <p className="mt-6 text-center text-xs text-slate-300 cursor-pointer select-none" onClick={(e) => {
+            const now = Date.now();
+            const taps = (e.currentTarget as any)._taps || [];
+            taps.push(now);
+            // Keep only taps in last 1 second
+            const recent = taps.filter((t: number) => now - t < 1000);
+            (e.currentTarget as any)._taps = recent;
+            if (recent.length >= 3) {
+              (e.currentTarget as any)._taps = [];
+              // Triple tap — toggle mock data
+              setMockMode(!mockMode);
+              if (!mockMode) {
+                // Turn ON — seed demo data
+                fetch("/api/ceo/seed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) })
+                  .then(() => fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) }))
+                  .then((r) => r.json())
+                  .then((d) => { if (d.authenticated) setStats(d); });
+              } else {
+                // Turn OFF — clear demo data
+                fetch("/api/ceo/clear-demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) })
+                  .then(() => fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) }))
+                  .then((r) => r.json())
+                  .then((d) => { if (d.authenticated) setStats(d); });
+              }
+            }
+          }}>ChattBiz by A.R.E.S Industries · Built by Kelvin Ayinbisa & Jesse</p>
         </div>
       </main>
     );
@@ -92,7 +131,13 @@ export default function CEOLoginPage() {
               <p className="text-[10px] text-slate-400">{new Date().toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })}</p>
             </div>
           </div>
-          <button onClick={() => setStats(null)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Sign Out</button>
+          <div className="flex items-center gap-2">
+            <button onClick={() => { setShowMessages(!showMessages); if (!showMessages) loadMessages(); }} className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+              <Mail className="h-3.5 w-3.5" />
+              Messages
+            </button>
+            <button onClick={() => setStats(null)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Sign Out</button>
+          </div>
         </div>
       </header>
 
@@ -292,6 +337,49 @@ export default function CEOLoginPage() {
             </table>
           </div>
         </div>
+
+        {/* Messages Panel */}
+        {showMessages && (
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Mail className="h-5 w-5 text-slate-700" />
+                <h3 className="text-sm font-bold text-slate-900">Customer Messages</h3>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">{messages.length}</span>
+              </div>
+              <button onClick={loadMessages} className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700">
+                <RefreshCw className={`h-3.5 w-3.5 ${loadingMessages ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+            </div>
+            {loadingMessages ? (
+              <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
+            ) : messages.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-400">No messages yet. Messages from the contact form will appear here.</div>
+            ) : (
+              <div className="space-y-3">
+                {messages.map((msg, i) => (
+                  <div key={i} className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <div className="text-sm font-semibold text-slate-900">{msg.name}</div>
+                        <div className="text-xs text-slate-500">{msg.email}</div>
+                        {msg.businessname && <div className="text-[11px] text-slate-400">Business: {msg.businessname}</div>}
+                      </div>
+                      <div className="text-[10px] text-slate-400">{new Date(msg.createdat).toLocaleString()}</div>
+                    </div>
+                    <div className="mt-1 text-xs font-medium text-slate-700">{msg.subject}</div>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">{msg.message}</p>
+                    <div className="mt-2 flex gap-2">
+                      <a href={`mailto:${msg.email}`} className="rounded-md bg-slate-900 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-slate-800">Reply via Email</a>
+                      {msg.status === "NEW" && <span className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-600">NEW</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </main>
   );

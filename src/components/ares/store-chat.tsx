@@ -97,7 +97,7 @@ export function StoreChat({ slug, businessName, agentName, products, externalOpe
   const [messages, setMessages] = useState<Msg[]>(() => [
     {
       role: "assistant",
-      content: `Hi! I'm ${agentName}, your assistant at ${businessName}. How can I help you today? 😊`,
+      content: `Hi! 👋 Welcome to ${businessName}. What's your name?`,
       createdAt: new Date().toISOString(),
     },
   ]);
@@ -412,13 +412,13 @@ export function StoreChat({ slug, businessName, agentName, products, externalOpe
                 <ArrowLeft className="h-4 w-4" />
               </button>
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-sm font-semibold">
-                {agentName.charAt(0).toUpperCase()}
+                {businessName.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-semibold">{agentName}</div>
+                <div className="truncate text-sm font-semibold">{businessName}</div>
                 <div className="flex items-center gap-1 text-[11px] text-white/70">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  online · {businessName}
+                  online
                 </div>
               </div>
               <button onClick={() => { setShowHistory(!showHistory); setViewingOldChat(null); }} className="rounded-lg p-1.5 text-white/80 hover:bg-white/10" aria-label="Chat history" title="Previous chats">
@@ -494,7 +494,7 @@ export function StoreChat({ slug, businessName, agentName, products, externalOpe
                       >
                         {!isUser && (
                           <div className="mb-0.5 text-[10px] font-semibold text-[#075E54]">
-                            {agentName}
+                            {businessName}
                           </div>
                         )}
                         <div className="whitespace-pre-wrap leading-relaxed">{m.content}</div>

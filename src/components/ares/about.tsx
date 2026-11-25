@@ -13,17 +13,17 @@ export function AresAbout() {
               The story
             </div>
             <h2 className="text-balance text-3xl font-semibold leading-tight tracking-tight text-ares-navy sm:text-4xl ares-serif">
-              Kelvin Ayinbisa & Jesse founded ChattBiz to give every business a digital employee.
+              A.R.E.S Industries — Engineering the future today.
             </h2>
             <div className="mt-6 space-y-4 text-sm leading-relaxed text-muted-foreground">
               <p>
-                It started with a simple frustration: small businesses in Ghana and across Africa were losing customers because they couldn't respond to WhatsApp messages fast enough. Owners were stretched thin. Inventory was guessed at. Orders got lost in chat threads.
+                A.R.E.S Industries — Advanced Research and Engineering Systems — was founded by  with a simple mission: build technology that levels the playing field for African businesses, then take it to the rest of the world. Engineering the future today isn't just a slogan. It's the principle behind every line of code.
               </p>
               <p>
-                So Kelvin Ayinbisa — engineer, founder, and the architect behind the platform — built ChattBiz, the Automated Routing and Execution System. It's not a chatbot bolted onto a dashboard. It's a complete digital employee that learns your business, talks to your customers, takes orders, manages inventory, and runs operations alongside you. Every business gets its own isolated environment with an assistant trained on its own catalog.
+                ChattBiz is A.R.E.S Industries' flagship product — a complete digital employee that learns your business, talks to your customers, takes orders, manages inventory, and runs operations alongside you. Every business gets its own isolated environment with an assistant trained on its own catalog. It's not a chatbot bolted onto a dashboard. It's a new kind of business operating system.
               </p>
               <p>
-                Today ChattBiz serves clothing stores, restaurants, schools, real estate agencies, clinics, pharmacies, and service businesses across 8 industries. Tomorrow, it serves whatever you build on top of it. That's the vision — technology that works for everyone, designed and engineered under one roof.
+                Today ChattBiz serves clothing stores, restaurants, schools, real estate agencies, clinics, pharmacies, and service businesses across 8 industries. Tomorrow, it serves whatever you build on top of it. That's the vision — technology that works for everyone, designed and engineered under one roof at A.R.E.S Industries.
               </p>
             </div>
           </div>
@@ -51,7 +51,7 @@ export function AresAbout() {
                   </div>
                   <div>
                     <div className="text-xl font-semibold ares-serif">Kelvin Ayinbisa</div>
-                    <div className="text-[11px] text-white/60">Founder &amp; Lead Engineer, Kevtech Corporation</div>
+                    <div className="text-[11px] text-white/60">Founder &amp; Lead Engineer, A.R.E.S Industries</div>
                   </div>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-white/70">
