@@ -99,7 +99,7 @@ export default function CEOLoginPage() {
                   }
                 });
             }
-          }}>ChattBiz by A.R.E.S Industries · Built by Kelvin Ayinbisa & Jesse @</p>
+          }}>ChattBiz @</p>
         </div>
       </main>
     );
@@ -399,7 +399,7 @@ export default function CEOLoginPage() {
               .then((r) => r.json())
               .then((d) => { if (d.authenticated) setStats(d); });
           }
-        }}>ChattBiz by A.R.E.S Industries @</p>
+        }}>ChattBiz @</p>
       </footer>
     </main>
   );
