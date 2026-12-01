@@ -77,28 +77,29 @@ export default function CEOLoginPage() {
             const now = Date.now();
             const taps = (e.currentTarget as any)._taps || [];
             taps.push(now);
-            // Keep only taps in last 1 second
-            const recent = taps.filter((t: number) => now - t < 1000);
+            const recent = taps.filter((t: number) => now - t < 1500);
             (e.currentTarget as any)._taps = recent;
             if (recent.length >= 3) {
               (e.currentTarget as any)._taps = [];
-              // Triple tap — toggle mock data
-              setMockMode(!mockMode);
-              if (!mockMode) {
-                // Turn ON — seed demo data
-                fetch("/api/ceo/seed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) })
-                  .then(() => fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) }))
-                  .then((r) => r.json())
-                  .then((d) => { if (d.authenticated) setStats(d); });
-              } else {
-                // Turn OFF — clear demo data
-                fetch("/api/ceo/clear-demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) })
-                  .then(() => fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) }))
-                  .then((r) => r.json())
-                  .then((d) => { if (d.authenticated) setStats(d); });
-              }
+              // Triple tap — seed demo data using hardcoded CEO creds
+              const ceoCreds = { username: "Kevtech.ceo", password: "Ayinbisa" };
+              fetch("/api/ceo/seed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) })
+                .then((r) => r.json())
+                .then((d) => {
+                  if (d.ok) {
+                    // Auto-login after seeding
+                    fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) })
+                      .then((r) => r.json())
+                      .then((data) => {
+                        if (data.authenticated) {
+                          setStats(data);
+                          setCreds(ceoCreds);
+                        }
+                      });
+                  }
+                });
             }
-          }}>ChattBiz by A.R.E.S Industries · Built by Kelvin Ayinbisa & Jesse</p>
+          }}>ChattBiz by A.R.E.S Industries · Built by Kelvin Ayinbisa & Jesse @</p>
         </div>
       </main>
     );
@@ -381,6 +382,25 @@ export default function CEOLoginPage() {
           </div>
         )}
       </div>
+
+      {/* Footer with triple-tap to clear mock data */}
+      <footer className="border-t border-slate-200 bg-white py-4 text-center">
+        <p className="text-xs text-slate-400 cursor-pointer select-none" onClick={(e) => {
+          const now = Date.now();
+          const taps = (e.currentTarget as any)._taps || [];
+          taps.push(now);
+          const recent = taps.filter((t: number) => now - t < 1500);
+          (e.currentTarget as any)._taps = recent;
+          if (recent.length >= 3) {
+            (e.currentTarget as any)._taps = [];
+            // Triple tap — clear demo data
+            fetch("/api/ceo/clear-demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) })
+              .then(() => fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) }))
+              .then((r) => r.json())
+              .then((d) => { if (d.authenticated) setStats(d); });
+          }
+        }}>ChattBiz by A.R.E.S Industries @</p>
+      </footer>
     </main>
   );
 }
