@@ -114,10 +114,10 @@ export function StorePageClient({ slug }: { slug: string }) {
             <Lock className="h-7 w-7" />
           </div>
           <h1 className="text-xl font-semibold text-ares-navy">
-            {business?.name ?? "This store"} is upgrading
+            Subscription required
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            The owner needs to renew their subscription to keep the store active. Please check back soon or contact them directly.
+            The 14-day free trial for {business?.name ?? "this store"} has ended. The owner needs to subscribe to reactivate the store. Please check back soon.
           </p>
           <a href="/" className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-ares-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-ares-sea-deep">
             Go to ChattBiz
@@ -155,9 +155,9 @@ export function StorePageClient({ slug }: { slug: string }) {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-ares-foam text-ares-sea-deep">
             <AlertCircle className="h-7 w-7" />
           </div>
-          <h1 className="text-xl font-semibold text-ares-navy">Store is upgrading</h1>
+          <h1 className="text-xl font-semibold text-ares-navy">Subscription required</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            We couldn&apos;t load this store. The owner may need to renew their subscription. Please check back soon.
+            The 14-day free trial has ended. The owner needs to subscribe to reactivate this store. Please check back soon.
           </p>
           <button onClick={() => window.location.reload()} className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-ares-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-ares-sea-deep">
             Try again
