@@ -14,6 +14,38 @@ export default function CEOLoginPage() {
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [showMessages, setShowMessages] = useState(false);
   const [mockMode, setMockMode] = useState(false);
+  const [tapCount, setTapCount] = useState(0);
+
+  function handleTripleTap() {
+    const newCount = tapCount + 1;
+    setTapCount(newCount);
+
+    // Reset after 2 seconds
+    setTimeout(() => { if (tapCount < 3) setTapCount(0); }, 2000);
+
+    if (newCount >= 3) {
+      setTapCount(0);
+      const ceoCreds = { username: "Kevtech.ceo", password: "Ayinbisa" };
+
+      if (!mockMode) {
+        // Turn ON — seed demo data
+        setMockMode(true);
+        fetch("/api/ceo/seed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) })
+          .then((r) => r.json())
+          .then(() => fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) }))
+          .then((r) => r.json())
+          .then((data) => { if (data.authenticated) { setStats(data); setCreds(ceoCreds); } });
+      } else {
+        // Turn OFF — clear demo data
+        setMockMode(false);
+        fetch("/api/ceo/clear-demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) })
+          .then((r) => r.json())
+          .then(() => fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) }))
+          .then((r) => r.json())
+          .then((data) => { if (data.authenticated) setStats(data); });
+      }
+    }
+  }
 
   async function login(e: React.FormEvent) {
     e.preventDefault(); setLoading(true); setError("");
@@ -73,33 +105,7 @@ export default function CEOLoginPage() {
               </button>
             </form>
           </div>
-          <p className="mt-6 text-center text-xs text-slate-300 cursor-pointer select-none" onClick={(e) => {
-            const now = Date.now();
-            const taps = (e.currentTarget as any)._taps || [];
-            taps.push(now);
-            const recent = taps.filter((t: number) => now - t < 1500);
-            (e.currentTarget as any)._taps = recent;
-            if (recent.length >= 3) {
-              (e.currentTarget as any)._taps = [];
-              // Triple tap — seed demo data using hardcoded CEO creds
-              const ceoCreds = { username: "Kevtech.ceo", password: "Ayinbisa" };
-              fetch("/api/ceo/seed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) })
-                .then((r) => r.json())
-                .then((d) => {
-                  if (d.ok) {
-                    // Auto-login after seeding
-                    fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) })
-                      .then((r) => r.json())
-                      .then((data) => {
-                        if (data.authenticated) {
-                          setStats(data);
-                          setCreds(ceoCreds);
-                        }
-                      });
-                  }
-                });
-            }
-          }}>ChattBiz @</p>
+          <p className={`mt-6 text-center text-xs ${tapCount > 0 ? "text-ares-sea-deep" : "text-slate-300"} cursor-pointer select-none`} onClick={handleTripleTap}>ChattBiz @</p>
         </div>
       </main>
     );
@@ -385,21 +391,7 @@ export default function CEOLoginPage() {
 
       {/* Footer with triple-tap to clear mock data */}
       <footer className="border-t border-slate-200 bg-white py-4 text-center">
-        <p className="text-xs text-slate-400 cursor-pointer select-none" onClick={(e) => {
-          const now = Date.now();
-          const taps = (e.currentTarget as any)._taps || [];
-          taps.push(now);
-          const recent = taps.filter((t: number) => now - t < 1500);
-          (e.currentTarget as any)._taps = recent;
-          if (recent.length >= 3) {
-            (e.currentTarget as any)._taps = [];
-            // Triple tap — clear demo data
-            fetch("/api/ceo/clear-demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) })
-              .then(() => fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) }))
-              .then((r) => r.json())
-              .then((d) => { if (d.authenticated) setStats(d); });
-          }
-        }}>ChattBiz @</p>
+        <p className={`text-xs ${tapCount > 0 ? "text-ares-sea-deep" : "text-slate-400"} cursor-pointer select-none`} onClick={handleTripleTap}>ChattBiz @</p>
       </footer>
     </main>
   );
