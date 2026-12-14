@@ -60,6 +60,7 @@ model Business {
   insights      Insight[]
   knowledge     KnowledgeEntry[]
   weeklyArchives WeeklyArchive[]
+  paymentScreenshots PaymentScreenshot[]
   subscription  Subscription?
 }
 
