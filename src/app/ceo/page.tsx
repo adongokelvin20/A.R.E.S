@@ -16,33 +16,34 @@ export default function CEOLoginPage() {
   const [mockMode, setMockMode] = useState(false);
   const [tapCount, setTapCount] = useState(0);
 
-  function handleTripleTap() {
+  async function handleTripleTap() {
     const newCount = tapCount + 1;
     setTapCount(newCount);
 
-    // Reset after 2 seconds
-    setTimeout(() => { if (tapCount < 3) setTapCount(0); }, 2000);
+    setTimeout(() => { setTapCount(0); }, 2000);
 
     if (newCount >= 3) {
       setTapCount(0);
       const ceoCreds = { username: "Kevtech.ceo", password: "Ayinbisa" };
 
       if (!mockMode) {
-        // Turn ON — seed demo data
+        // Turn ON — seed demo data then refresh stats
         setMockMode(true);
-        fetch("/api/ceo/seed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) })
-          .then((r) => r.json())
-          .then(() => fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) }))
-          .then((r) => r.json())
-          .then((data) => { if (data.authenticated) { setStats(data); setCreds(ceoCreds); } });
+        try {
+          await fetch("/api/ceo/seed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) });
+          const r = await fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) });
+          const data = await r.json();
+          if (data.authenticated) setStats(data);
+        } catch {}
       } else {
-        // Turn OFF — clear demo data
+        // Turn OFF — clear demo data then refresh stats
         setMockMode(false);
-        fetch("/api/ceo/clear-demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) })
-          .then((r) => r.json())
-          .then(() => fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) }))
-          .then((r) => r.json())
-          .then((data) => { if (data.authenticated) setStats(data); });
+        try {
+          await fetch("/api/ceo/clear-demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) });
+          const r = await fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) });
+          const data = await r.json();
+          if (data.authenticated) setStats(data);
+        } catch {}
       }
     }
   }
@@ -105,7 +106,7 @@ export default function CEOLoginPage() {
               </button>
             </form>
           </div>
-          <p className={`mt-6 text-center text-xs ${tapCount > 0 ? "text-ares-sea-deep" : "text-slate-300"} cursor-pointer select-none`} onClick={handleTripleTap}>ChattBiz @</p>
+          <p className="mt-6 text-center text-xs text-slate-300">ChattBiz @</p>
         </div>
       </main>
     );
@@ -391,7 +392,9 @@ export default function CEOLoginPage() {
 
       {/* Footer with triple-tap to clear mock data */}
       <footer className="border-t border-slate-200 bg-white py-4 text-center">
-        <p className={`text-xs ${tapCount > 0 ? "text-ares-sea-deep" : "text-slate-400"} cursor-pointer select-none`} onClick={handleTripleTap}>ChattBiz @</p>
+        <p className={`text-xs cursor-pointer select-none transition-colors ${tapCount > 0 ? "text-ares-sea-deep font-semibold" : mockMode ? "text-emerald-500 font-semibold" : "text-slate-400"}`} onClick={handleTripleTap}>
+          {mockMode ? "ChattBiz @ (Demo Mode — tap 3x to revert)" : "ChattBiz @"}
+        </p>
       </footer>
     </main>
   );
