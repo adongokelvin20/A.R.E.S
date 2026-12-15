@@ -51,9 +51,12 @@ export default function CEOLoginPage() {
   async function login(e: React.FormEvent) {
     e.preventDefault(); setLoading(true); setError("");
     try {
+      // Clear any leftover demo data first
+      await fetch("/api/ceo/clear-demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) }).catch(() => {});
+
       const res = await fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
       const data = await res.json();
-      if (data.authenticated) { setStats(data); setCreds({ username, password }); }
+      if (data.authenticated) { setStats(data); setCreds({ username, password }); setMockMode(false); }
       else setError(data.error || "Invalid credentials");
     } catch { setError("Network error"); } finally { setLoading(false); }
   }
@@ -392,8 +395,8 @@ export default function CEOLoginPage() {
 
       {/* Footer with triple-tap to clear mock data */}
       <footer className="border-t border-slate-200 bg-white py-4 text-center">
-        <p className={`text-xs cursor-pointer select-none transition-colors ${tapCount > 0 ? "text-ares-sea-deep font-semibold" : mockMode ? "text-emerald-500 font-semibold" : "text-slate-400"}`} onClick={handleTripleTap}>
-          {mockMode ? "ChattBiz @ (Demo Mode — tap 3x to revert)" : "ChattBiz @"}
+        <p className={`text-xs cursor-pointer select-none transition-colors ${tapCount > 0 ? "text-ares-sea-deep font-semibold" : "text-slate-400"}`} onClick={handleTripleTap}>
+          ChattBiz @
         </p>
       </footer>
     </main>
