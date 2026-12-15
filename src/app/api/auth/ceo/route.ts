@@ -10,14 +10,16 @@ const ALL_DEMO_SLUGS = [
   "accra-threads", "bantuma-kitchen", "rising-stars-academy", "east-legon-estates", "clearflow-plumbing",
   // Gen 2 — earlier iteration
   "accra-fashion", "kumasi-food", "takoradi-tech", "bonga-beauty", "tamale-pharma", "cape-realestate",
-  // Gen 3 — current /api/ceo/seed
+  // Gen 3 — current /api/ceo/seed (8 paid + 1 pending = 9)
   "adwoas-boutique", "osibisa-restaurant", "techplug-ghana", "abas-beauty",
   "mensah-pharmacy", "legon-homes", "cape-bookstore", "tamale-fresh-mart",
+  "labadi-beach-resort",
 ];
 
 const DEMO_PHONES = [
   "+233241111111", "+233242222222", "+233243333333", "+233244444444",
   "+233245555555", "+233246666666", "+233247777777", "+233248888888",
+  "+233249999999",
   "+233200000000",
 ];
 
@@ -104,6 +106,15 @@ export async function POST(req: NextRequest) {
       select: { businessId: true, status: true, plan: true, startedAt: true, trialEndsAt: true, currentPeriodEnd: true, amountPaid: true, currency: true },
     });
     const totalRevenue = subscriptions.filter(s => s.status === "ACTIVE").reduce((sum, s) => sum + (s.amountPaid || 0), 0);
+
+    // Pending payments = subscriptions with status "PENDING" (premium prospects who haven't paid yet)
+    const pendingSubs = subscriptions.filter(s => s.status === "PENDING");
+    const pendingPayments = pendingSubs.reduce((sum, s) => sum + (s.amountPaid || 0), 0);
+    const nextPendingDueDate = pendingSubs
+      .map(s => s.currentPeriodEnd || s.trialEndsAt)
+      .filter((d): d is Date => !!d)
+      .sort((a, b) => a.getTime() - b.getTime())[0] || null;
+
     const totalOrders = await db.order.count();
     const confirmedOrders = await db.order.count({ where: { status: "CONFIRMED" } });
     const totalCustomers = await db.customer.count();
@@ -127,7 +138,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       authenticated: true,
       mode: isRealCEO ? "real" : "demo",
-      stats: { totalRevenue, totalOrders, confirmedOrders, totalCustomers, totalBusinesses, activeBusinesses },
+      stats: { totalRevenue, pendingPayments, nextPendingDueDate, totalOrders, confirmedOrders, totalCustomers, totalBusinesses, activeBusinesses },
       businesses: businessStats,
     });
   } catch (e: any) {

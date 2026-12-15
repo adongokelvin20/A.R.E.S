@@ -28,15 +28,17 @@ const DEMO_SLUGS = [
   "accra-threads", "bantuma-kitchen", "rising-stars-academy", "east-legon-estates", "clearflow-plumbing",
   // Gen 2 — earlier iteration
   "accra-fashion", "kumasi-food", "takoradi-tech", "bonga-beauty", "tamale-pharma", "cape-realestate",
-  // Gen 3 — current /api/ceo/seed
+  // Gen 3 — current /api/ceo/seed (8 paid + 1 pending = 9)
   "adwoas-boutique", "osibisa-restaurant", "techplug-ghana", "abas-beauty",
   "mensah-pharmacy", "legon-homes", "cape-bookstore", "tamale-fresh-mart",
+  "labadi-beach-resort",
 ];
 
 // Demo phone numbers used by the seeders — anything matching is a demo business.
 const DEMO_PHONES = [
   "+233241111111", "+233242222222", "+233243333333", "+233244444444",
   "+233245555555", "+233246666666", "+233247777777", "+233248888888",
+  "+233249999999", // Labadi Beach Resort (pending payment prospect)
   "+233200000000", // ares-seed.ts uses this for all 5 businesses
 ];
 

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { AresLogo } from "@/components/ares/logo";
-import { Mail, RefreshCw, Loader2 } from "lucide-react";
+import { Mail, RefreshCw, Loader2, AlertCircle, Trash2 } from "lucide-react";
 
 export default function CEOLoginPage() {
   const [username, setUsername] = useState("");
@@ -13,40 +13,7 @@ export default function CEOLoginPage() {
   const [messages, setMessages] = useState<any[]>([]);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [showMessages, setShowMessages] = useState(false);
-  const [mockMode, setMockMode] = useState(false);
-  const [tapCount, setTapCount] = useState(0);
-
-  async function handleTripleTap() {
-    const newCount = tapCount + 1;
-    setTapCount(newCount);
-
-    setTimeout(() => { setTapCount(0); }, 2000);
-
-    if (newCount >= 3) {
-      setTapCount(0);
-      const ceoCreds = { username: "Kevtech.ceo", password: "Ayinbisa" };
-
-      if (!mockMode) {
-        // Turn ON — seed demo data then refresh stats
-        setMockMode(true);
-        try {
-          await fetch("/api/ceo/seed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) });
-          const r = await fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) });
-          const data = await r.json();
-          if (data.authenticated) setStats(data);
-        } catch {}
-      } else {
-        // Turn OFF — clear demo data then refresh stats
-        setMockMode(false);
-        try {
-          await fetch("/api/ceo/clear-demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ceoCreds) });
-          const r = await fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) });
-          const data = await r.json();
-          if (data.authenticated) setStats(data);
-        } catch {}
-      }
-    }
-  }
+  const [wiping, setWiping] = useState(false);
 
   async function login(e: React.FormEvent) {
     e.preventDefault(); setLoading(true); setError("");
@@ -56,9 +23,30 @@ export default function CEOLoginPage() {
 
       const res = await fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
       const data = await res.json();
-      if (data.authenticated) { setStats(data); setCreds({ username, password }); setMockMode(false); }
+      if (data.authenticated) { setStats(data); setCreds({ username, password }); }
       else setError(data.error || "Invalid credentials");
     } catch { setError("Network error"); } finally { setLoading(false); }
+  }
+
+  async function refreshStats() {
+    const r = await fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) });
+    const data = await r.json();
+    if (data.authenticated) setStats(data);
+  }
+
+  async function wipeAllBusinesses() {
+    if (!confirm("⚠️ NUCLEAR WIPE — This will PERMANENTLY DELETE every business (except your own Kevtech one) plus all their orders, customers, conversations, products, and subscriptions.\n\nThis cannot be undone.\n\nType-confirm: press OK to proceed.")) return;
+    setWiping(true);
+    try {
+      const res = await fetch("/api/ceo/wipe-all", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) });
+      const data = await res.json();
+      if (data.ok) {
+        await refreshStats();
+        alert(`Wiped ${data.deleted} businesses. Dashboard is now clean.`);
+      } else {
+        alert(data.error || "Wipe failed");
+      }
+    } catch { alert("Network error"); } finally { setWiping(false); }
   }
 
   async function manageBusiness(businessId: string, action: string, businessName: string) {
@@ -67,9 +55,7 @@ export default function CEOLoginPage() {
       const res = await fetch("/api/ceo/manage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...creds, action, businessId }) });
       const data = await res.json();
       if (data.ok) {
-        const refreshRes = await fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) });
-        const refreshData = await refreshRes.json();
-        if (refreshData.authenticated) setStats(refreshData);
+        await refreshStats();
       } else alert(data.error || "Failed");
     } catch { alert("Network error"); }
   }
@@ -147,16 +133,23 @@ export default function CEOLoginPage() {
               <Mail className="h-3.5 w-3.5" />
               Messages
             </button>
+            {creds.username === "Kevtech.ceo" && (
+              <button onClick={wipeAllBusinesses} disabled={wiping} className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50">
+                {wiping ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                {wiping ? "Wiping..." : "Wipe ALL"}
+              </button>
+            )}
             <button onClick={() => setStats(null)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Sign Out</button>
           </div>
         </div>
       </header>
 
       <div className="mx-auto max-w-7xl px-6 py-6">
-        {/* KPI Cards */}
-        <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {/* KPI Cards — 5 across on large screens */}
+        <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
           {[
             { label: "Total Revenue", value: `GHS ${s.totalRevenue.toFixed(2)}`, sub: `${s.activeBusinesses} active`, color: "bg-emerald-500", textColor: "text-emerald-600" },
+            { label: "Pending Payments", value: `GHS ${(s.pendingPayments || 0).toFixed(2)}`, sub: s.nextPendingDueDate ? `due ${new Date(s.nextPendingDueDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "no pending", color: "bg-orange-500", textColor: "text-orange-600" },
             { label: "Businesses", value: s.totalBusinesses, sub: `${activeRate}% active`, color: "bg-blue-500", textColor: "text-blue-600" },
             { label: "Customers", value: s.totalCustomers, sub: `system-wide`, color: "bg-violet-500", textColor: "text-violet-600" },
             { label: "Orders", value: s.totalOrders, sub: `${confirmationRate}% confirmed`, color: "bg-amber-500", textColor: "text-amber-600" },
@@ -171,6 +164,23 @@ export default function CEOLoginPage() {
             </div>
           ))}
         </div>
+
+        {/* Pending payments banner (only show if there's a pending payment) */}
+        {(s.pendingPayments || 0) > 0 && s.nextPendingDueDate && (
+          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-4 shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100">
+              <AlertCircle className="h-5 w-5 text-orange-600" />
+            </div>
+            <div className="flex-1">
+              <div className="text-sm font-semibold text-slate-900">
+                GHS {s.pendingPayments.toFixed(2)} pending payment · due {new Date(s.nextPendingDueDate).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+              </div>
+              <div className="text-[11px] text-slate-500">
+                {businesses.filter(b => b.subscription?.status === "PENDING").map(b => b.name).join(", ")} — follow up to close.
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Charts row */}
         <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -323,15 +333,22 @@ export default function CEOLoginPage() {
                     </td>
                     <td className="px-4 py-3"><span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">{b.plan}</span></td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium ${b.status === "ACTIVE" ? "bg-emerald-50 text-emerald-600" : b.status === "SUSPENDED" ? "bg-red-50 text-red-600" : "bg-gray-50 text-gray-500"}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium ${b.status === "ACTIVE" ? "bg-emerald-50 text-emerald-600" : b.status === "SUSPENDED" ? "bg-red-50 text-red-600" : b.status === "PENDING" ? "bg-orange-50 text-orange-600" : "bg-gray-50 text-gray-500"}`}>
                         {b.status === "SUSPENDED" && <span className="h-1.5 w-1.5 rounded-full bg-red-500" />}
+                        {b.status === "PENDING" && <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />}
                         {b.status}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{b.orderCount}</td>
                     <td className="px-4 py-3 text-slate-600">{b.customerCount}</td>
                     <td className="px-4 py-3 text-[11px] text-slate-400">{b.subscription?.currentPeriodEnd ? new Date(b.subscription.currentPeriodEnd).toLocaleDateString() : b.subscription?.trialEndsAt ? `Trial: ${new Date(b.subscription.trialEndsAt).toLocaleDateString()}` : "—"}</td>
-                    <td className="px-4 py-3 text-slate-600">{b.subscription?.amountPaid ? `GHS ${b.subscription.amountPaid.toFixed(2)}` : "—"}</td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {b.subscription?.amountPaid ? (
+                        <span className={b.subscription?.status === "PENDING" ? "font-semibold text-orange-600" : ""}>
+                          {b.subscription?.status === "PENDING" ? "Pending: " : ""}GHS {b.subscription.amountPaid.toFixed(2)}
+                        </span>
+                      ) : "—"}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex gap-1.5">
                         {b.status === "ACTIVE" ? (

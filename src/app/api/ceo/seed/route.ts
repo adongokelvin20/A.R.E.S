@@ -72,6 +72,16 @@ const DEMO_BUSINESSES = [
     agentName: "Karim", phone: "+233248888888", email: "fresh@tamalemart.gh",
     revenue: 3100.00, orders: 52, customers: 38,
   },
+  // 9th business — PENDING payment of GHS 7,500 due Jan 2, 2027 (premium prospect)
+  {
+    name: "Labadi Beach Resort",
+    slug: "labadi-beach-resort",
+    type: "SERVICE", sectorCategory: "HOSPITALITY", sectorSubtype: "HOTEL",
+    agentName: "Nana Kwame", phone: "+233249999999", email: "stay@labadiresort.gh",
+    revenue: 0, orders: 0, customers: 0,
+    pendingAmount: 7500.00,
+    pendingDueDate: "2027-01-02",
+  },
 ];
 
 export async function POST(req: NextRequest) {
@@ -135,9 +145,26 @@ export async function POST(req: NextRequest) {
         }).catch(() => {});
       }
 
-      await db.subscription.create({
-        data: { businessId: business.id, status: "ACTIVE", plan: "ANNUAL", startedAt: new Date(Date.now() - 30 * 86400000), currentPeriodEnd: new Date(Date.now() + 335 * 86400000), amountPaid: demo.revenue, currency: "GHS", createdAt: new Date(Date.now() - 30 * 86400000), updatedAt: new Date() },
-      }).catch(() => {});
+      if (demo.pendingAmount && demo.pendingDueDate) {
+        // PENDING subscription — premium prospect who hasn't paid yet
+        await db.subscription.create({
+          data: {
+            businessId: business.id,
+            status: "PENDING", plan: "ANNUAL",
+            startedAt: new Date(Date.now() - 7 * 86400000),
+            trialEndsAt: new Date(demo.pendingDueDate),
+            currentPeriodEnd: new Date(demo.pendingDueDate),
+            amountPaid: demo.pendingAmount, // expected payment amount
+            currency: "GHS",
+            createdAt: new Date(Date.now() - 7 * 86400000),
+            updatedAt: new Date(),
+          },
+        }).catch(() => {});
+      } else {
+        await db.subscription.create({
+          data: { businessId: business.id, status: "ACTIVE", plan: "ANNUAL", startedAt: new Date(Date.now() - 30 * 86400000), currentPeriodEnd: new Date(Date.now() + 335 * 86400000), amountPaid: demo.revenue, currency: "GHS", createdAt: new Date(Date.now() - 30 * 86400000), updatedAt: new Date() },
+        }).catch(() => {});
+      }
 
       await db.user.create({
         data: { businessId: business.id, email: demo.email, name: demo.name + " Owner", role: "OWNER", status: "ACTIVE", passwordHash: "$2a$10$demo_hash_not_real" },
