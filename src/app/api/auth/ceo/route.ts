@@ -95,13 +95,24 @@ export async function POST(req: NextRequest) {
       } catch {}
     }
 
-    const businesses = await db.business.findMany({
+    let businesses = await db.business.findMany({
       select: {
         id: true, name: true, slug: true, plan: true, status: true, createdAt: true,
         country: true, currency: true, sectorCategory: true, sectorSubtype: true, agentName: true,
         _count: { select: { orders: true, customers: true, products: true, conversations: true } },
       },
     });
+
+    // For DEMO CEO login — only show the 9 demo businesses (8 paid + 1 pending)
+    if (isDemoCEO) {
+      const demoSlugs = new Set([
+        "adwoas-boutique", "osibisa-restaurant", "techplug-ghana", "abas-beauty",
+        "mensah-pharmacy", "legon-homes", "cape-bookstore", "tamale-fresh-mart",
+        "labadi-beach-resort",
+      ]);
+      businesses = businesses.filter(b => demoSlugs.has(b.slug));
+    }
+
     const businessIds = new Set(businesses.map(b => b.id));
 
     // Clean up orphan subscriptions (subs whose business was deleted) so they
@@ -125,9 +136,11 @@ export async function POST(req: NextRequest) {
       .filter((d): d is Date => !!d)
       .sort((a, b) => a.getTime() - b.getTime())[0] || null;
 
-    const totalOrders = await db.order.count();
-    const confirmedOrders = await db.order.count({ where: { status: "CONFIRMED" } });
-    const totalCustomers = await db.customer.count();
+    // Count orders/customers only for the businesses being shown.
+    // For demo CEO login, this means only demo-business orders/customers.
+    const totalOrders = await db.order.count({ where: { businessId: { in: [...businessIds] } } });
+    const confirmedOrders = await db.order.count({ where: { businessId: { in: [...businessIds] }, status: "CONFIRMED" } });
+    const totalCustomers = await db.customer.count({ where: { businessId: { in: [...businessIds] } } });
     const totalBusinesses = businesses.length;
     const activeBusinesses = businesses.filter(b => b.status === "ACTIVE").length;
     const businessStats = businesses.map(b => {
