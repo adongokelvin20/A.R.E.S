@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
       }
 
       await db.subscription.create({
-        data: { businessId: business.id, status: "ACTIVE", plan: "ANNUAL", startedAt: new Date(Date.now() - 30 * 86400000), currentPeriodEnd: new Date(Date.now() + 335 * 86400000), amountPaid: 1100, currency: "GHS", createdAt: new Date(Date.now() - 30 * 86400000), updatedAt: new Date() },
+        data: { businessId: business.id, status: "ACTIVE", plan: "ANNUAL", startedAt: new Date(Date.now() - 30 * 86400000), currentPeriodEnd: new Date(Date.now() + 335 * 86400000), amountPaid: demo.revenue, currency: "GHS", createdAt: new Date(Date.now() - 30 * 86400000), updatedAt: new Date() },
       }).catch(() => {});
 
       await db.user.create({
