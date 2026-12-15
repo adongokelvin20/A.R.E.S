@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     await ensureDatabase();
     const { username, password, action, businessId } = await req.json();
 
-    if (username !== "Kevtech.ceo" || password !== "Ayinbisa") {
+    if ((username !== "Kevtech.ceo" && username !== "ares.ceo") || password !== "Ayinbisa") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

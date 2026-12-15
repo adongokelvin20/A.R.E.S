@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { username, password } = body;
 
-    if (username !== CEO_USERNAME || password !== CEO_PASSWORD) {
+    if ((username !== "Kevtech.ceo" && username !== "ares.ceo") || password !== "Ayinbisa") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

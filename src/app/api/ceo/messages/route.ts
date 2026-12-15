@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   const username = searchParams.get("username");
   const password = searchParams.get("password");
 
-  if (username !== CEO_USERNAME || password !== CEO_PASSWORD) {
+  if ((username !== "Kevtech.ceo" && username !== "ares.ceo") || password !== "Ayinbisa") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
