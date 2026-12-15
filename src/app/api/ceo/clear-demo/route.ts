@@ -15,12 +15,8 @@ const CEO_USERNAME = "Kevtech.ceo";
 const CEO_PASSWORD = "Ayinbisa";
 
 const DEMO_SLUGS = [
-  "accra-fashion",
-  "kumasi-food",
-  "takoradi-tech",
-  "bonga-beauty",
-  "tamale-pharma",
-  "cape-realestate",
+  "accra-fashion", "kumasi-food", "takoradi-tech", "bonga-beauty", "tamale-pharma", "cape-realestate",
+  "adwoas-boutique", "osibisa-restaurant", "techplug-ghana", "abas-beauty", "mensah-pharmacy", "legon-homes", "cape-bookstore", "tamale-fresh-mart",
 ];
 
 export async function POST(req: NextRequest) {
