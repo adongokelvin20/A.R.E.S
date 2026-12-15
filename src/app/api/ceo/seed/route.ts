@@ -21,56 +21,56 @@ const DEMO_BUSINESSES = [
     slug: "adwoas-boutique",
     type: "RETAIL", sectorCategory: "RETAIL", sectorSubtype: "CLOTHING_STORE",
     agentName: "Adwoa", phone: "+233241111111", email: "adwoa@boutique.gh",
-    revenue: 3200.00, orders: 24, customers: 18,
+    revenue: 1500.00, orders: 24, customers: 18,
   },
   {
     name: "Osibisa Restaurant",
     slug: "osibisa-restaurant",
     type: "FOOD", sectorCategory: "FOOD", sectorSubtype: "RESTAURANT",
     agentName: "Kofi", phone: "+233242222222", email: "orders@osibisa.gh",
-    revenue: 4800.00, orders: 45, customers: 32,
+    revenue: 2800.00, orders: 45, customers: 32,
   },
   {
     name: "TechPlug Ghana",
     slug: "techplug-ghana",
     type: "RETAIL", sectorCategory: "RETAIL", sectorSubtype: "ELECTRONICS_STORE",
     agentName: "Kwabena", phone: "+233243333333", email: "sales@techplug.gh",
-    revenue: 6750.00, orders: 15, customers: 11,
+    revenue: 3750.00, orders: 15, customers: 11,
   },
   {
     name: "Aba's Beauty Lounge",
     slug: "abas-beauty",
     type: "SERVICE", sectorCategory: "SERVICE", sectorSubtype: "BEAUTY_SALON",
     agentName: "Aba", phone: "+233244444444", email: "book@abasbeauty.gh",
-    revenue: 1800.00, orders: 28, customers: 22,
+    revenue: 900.00, orders: 28, customers: 22,
   },
   {
     name: "Mensah Pharmacy",
     slug: "mensah-pharmacy",
     type: "HEALTH", sectorCategory: "HEALTH", sectorSubtype: "PHARMACY",
     agentName: "Pharmacist Mensah", phone: "+233245555555", email: "care@mensahpharma.gh",
-    revenue: 2400.00, orders: 36, customers: 29,
+    revenue: 1200.00, orders: 36, customers: 29,
   },
   {
     name: "Legon Homes Realty",
     slug: "legon-homes",
     type: "REAL_ESTATE", sectorCategory: "REAL_ESTATE", sectorSubtype: "AGENCY",
     agentName: "Nana Yaw", phone: "+233246666666", email: "rent@legonhomes.gh",
-    revenue: 5600.00, orders: 8, customers: 6,
+    revenue: 2600.00, orders: 8, customers: 6,
   },
   {
     name: "Cape Coast Bookstore",
     slug: "cape-bookstore",
     type: "RETAIL", sectorCategory: "RETAIL", sectorSubtype: "BOOKSTORE",
     agentName: "Esi", phone: "+233247777777", email: "books@capebookstore.gh",
-    revenue: 920.00, orders: 19, customers: 14,
+    revenue: 470.00, orders: 19, customers: 14,
   },
   {
     name: "Tamale Fresh Mart",
     slug: "tamale-fresh-mart",
     type: "FOOD", sectorCategory: "FOOD", sectorSubtype: "GROCERY_STORE",
     agentName: "Karim", phone: "+233248888888", email: "fresh@tamalemart.gh",
-    revenue: 3100.00, orders: 52, customers: 38,
+    revenue: 1600.00, orders: 52, customers: 38,
   },
   // 9th business — PENDING payment of GHS 7,500 due Jan 2, 2027 (premium prospect)
   {
@@ -97,10 +97,43 @@ export async function POST(req: NextRequest) {
 
     let created = 0;
     let skipped = 0;
+    let updated = 0;
 
     for (const demo of DEMO_BUSINESSES) {
       const existing = await db.business.findUnique({ where: { slug: demo.slug } }).catch(() => null);
-      if (existing) { skipped++; continue; }
+      if (existing) {
+        // Business exists — make sure its subscription reflects the current demo.revenue
+        // (so changes to DEMO_BUSINESSES propagate without needing to wipe + reseed)
+        const sub = await db.subscription.findUnique({ where: { businessId: existing.id } }).catch(() => null);
+        if (sub) {
+          if (demo.pendingAmount && demo.pendingDueDate) {
+            await db.subscription.update({
+              where: { businessId: existing.id },
+              data: {
+                status: "PENDING",
+                plan: "ANNUAL",
+                amountPaid: demo.pendingAmount,
+                trialEndsAt: new Date(demo.pendingDueDate),
+                currentPeriodEnd: new Date(demo.pendingDueDate),
+                updatedAt: new Date(),
+              },
+            }).catch(() => {});
+          } else {
+            await db.subscription.update({
+              where: { businessId: existing.id },
+              data: {
+                status: "ACTIVE",
+                plan: "ANNUAL",
+                amountPaid: demo.revenue,
+                updatedAt: new Date(),
+              },
+            }).catch(() => {});
+          }
+          updated++;
+        }
+        skipped++;
+        continue;
+      }
 
       const business = await db.business.create({
         data: {
@@ -173,7 +206,7 @@ export async function POST(req: NextRequest) {
       created++;
     }
 
-    return NextResponse.json({ ok: true, created, skipped, message: `Added ${created} demo businesses` });
+    return NextResponse.json({ ok: true, created, skipped, updated, message: `Added ${created} new, updated ${updated} existing demo businesses.` });
   } catch (e: any) {
     console.error("[ceo/seed] error:", e?.message);
     return NextResponse.json({ error: "Failed: " + e?.message }, { status: 500 });

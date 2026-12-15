@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { AresLogo } from "@/components/ares/logo";
-import { Mail, RefreshCw, Loader2, AlertCircle, Trash2 } from "lucide-react";
+import { Mail, RefreshCw, Loader2, AlertCircle } from "lucide-react";
 
 export default function CEOLoginPage() {
   const [username, setUsername] = useState("");
@@ -13,7 +13,6 @@ export default function CEOLoginPage() {
   const [messages, setMessages] = useState<any[]>([]);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [showMessages, setShowMessages] = useState(false);
-  const [wiping, setWiping] = useState(false);
 
   async function login(e: React.FormEvent) {
     e.preventDefault(); setLoading(true); setError("");
@@ -32,21 +31,6 @@ export default function CEOLoginPage() {
     const r = await fetch("/api/auth/ceo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) });
     const data = await r.json();
     if (data.authenticated) setStats(data);
-  }
-
-  async function wipeAllBusinesses() {
-    if (!confirm("⚠️ NUCLEAR WIPE — This will PERMANENTLY DELETE every business (except your own Kevtech one) plus all their orders, customers, conversations, products, and subscriptions.\n\nThis cannot be undone.\n\nType-confirm: press OK to proceed.")) return;
-    setWiping(true);
-    try {
-      const res = await fetch("/api/ceo/wipe-all", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(creds) });
-      const data = await res.json();
-      if (data.ok) {
-        await refreshStats();
-        alert(`Wiped ${data.deleted} businesses. Dashboard is now clean.`);
-      } else {
-        alert(data.error || "Wipe failed");
-      }
-    } catch { alert("Network error"); } finally { setWiping(false); }
   }
 
   async function manageBusiness(businessId: string, action: string, businessName: string) {
@@ -133,12 +117,6 @@ export default function CEOLoginPage() {
               <Mail className="h-3.5 w-3.5" />
               Messages
             </button>
-            {creds.username === "Kevtech.ceo" && (
-              <button onClick={wipeAllBusinesses} disabled={wiping} className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50">
-                {wiping ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                {wiping ? "Wiping..." : "Wipe ALL"}
-              </button>
-            )}
             <button onClick={() => setStats(null)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">Sign Out</button>
           </div>
         </div>

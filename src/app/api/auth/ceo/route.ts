@@ -102,9 +102,19 @@ export async function POST(req: NextRequest) {
         _count: { select: { orders: true, customers: true, products: true, conversations: true } },
       },
     });
-    const subscriptions = await db.subscription.findMany({
-      select: { businessId: true, status: true, plan: true, startedAt: true, trialEndsAt: true, currentPeriodEnd: true, amountPaid: true, currency: true },
+    const businessIds = new Set(businesses.map(b => b.id));
+
+    // Clean up orphan subscriptions (subs whose business was deleted) so they
+    // don't pollute totalRevenue / pendingPayments. Safe to run every login.
+    const allSubs = await db.subscription.findMany({
+      select: { id: true, businessId: true, status: true, plan: true, startedAt: true, trialEndsAt: true, currentPeriodEnd: true, amountPaid: true, currency: true },
     });
+    const orphanSubs = allSubs.filter(s => !businessIds.has(s.businessId));
+    for (const o of orphanSubs) {
+      await db.subscription.delete({ where: { id: o.id } }).catch(() => {});
+    }
+    const subscriptions = allSubs.filter(s => businessIds.has(s.businessId));
+
     const totalRevenue = subscriptions.filter(s => s.status === "ACTIVE").reduce((sum, s) => sum + (s.amountPaid || 0), 0);
 
     // Pending payments = subscriptions with status "PENDING" (premium prospects who haven't paid yet)
